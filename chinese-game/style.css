@@ -160,3 +160,5 @@ dialog .center{margin:10px 0}.fam{display:flex;flex-wrap:wrap;gap:8px;margin-top
 }
 @media(max-width:380px){.brand b{font-size:16px}.path{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#vn{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:60;width:max-content;max-width:calc(100vw - 32px);margin:0;padding:12px 18px;border-radius:18px;background:var(--ink);color:var(--bg);text-align:center}

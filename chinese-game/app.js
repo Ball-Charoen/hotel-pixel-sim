@@ -54,7 +54,9 @@ const nextUnit = lv => { const n = L.unitCount(WORDS, lv); for (let k = 0; k < n
 const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>';
 const spk = (i, c = '', slow = 0) => `<button class="speak ${c}" data-act="say" data-i="${i}" data-slow="${slow}" aria-label="ฟังเสียง ${esc(WORDS[i][HAN])}">${ICON}</button>`;
 const slowBtn = i => `<button data-act="say" data-i="${i}" data-slow="1">ฟังช้า</button>`;
-const say = (i, slow) => Sound.say(WORDS[i][HAN], { slow, voice: S.set.voice });
+const say = (i, slow) => Sound.say(i, { slow, voice: S.set.voice });
+const riskNote = i => RISK[i] ? S.set.voice ? 'คำนี้มีหลายเสียง เสียงของเครื่องอาจอ่านอีกเสียง ให้ยึดพินอินบนจอ' : 'คำนี้มีหลายเสียง เสียงที่ได้ยินคือแบบที่ตรงกับพินอินบนจอ' : '';
+const HELLO = WORDS.findIndex(w => w[HAN] === '你好');
 const curve = t => `<svg viewBox="0 0 52 40" aria-hidden="true"><path d="M4 5h44M4 35h44" stroke="currentColor" opacity=".18" stroke-width="1.5"/>${t === 5 ? '<circle cx="26" cy="20" r="5" fill="var(--red)"/>' : `<path d="${['', 'M8 6H44', 'M8 21L44 6', 'M8 27Q18 38 25 34T44 13', 'M8 6L44 34'][t]}" fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`}</svg>`;
 const contour = w => `<div class="contour">${L.syl(w).map(s => `<span title="${TONES[L.tone(s)]}">${s === 'r' ? '' : curve(L.tone(s))}<span lang="zh-Latn">${esc(s)}</span></span>`).join('')}</div>`;
 const big = w => `<span class="big l${Math.min(4, w[HAN].length)}" lang="zh-CN">${esc(w[HAN])}</span>`;
@@ -147,7 +149,7 @@ const makeQ = (i, type, from) => {
   }
   return q;
 };
-const start = o => { quit(); run = { pos: 0, right: 0, total: 0, miss: [], ...o }; run.total = run.steps.filter(s => s.type).length; open(); step(); };
+const start = o => { quit(); run = { pos: 0, right: 0, total: 0, miss: [], ...o }; run.total = run.steps.filter(s => s.type).length; run.steps.forEach(s => Sound.load(s.i ?? s.card)); open(); step(); };
 
 const startUnit = k => {
   const ids = L.unit(WORDS, S.lv, k), a = ids.slice(0, 5), b = ids.slice(5), lvl = L.levelIdx(WORDS, S.lv);
@@ -167,7 +169,7 @@ const step = () => {
   const bar = head(r.pos / r.steps.length * 100, `<span class="soft">${esc(r.title)}</span>`);
   if (s.card !== undefined) {
     const w = WORDS[s.card];
-    view.innerHTML = `<div class="play">${bar}<p class="ask">คำใหม่ ฟังแล้วพูดตาม</p><div class="fc">${big(w)}${contour(w)}<p class="th">${esc(w[TH])}</p><p class="soft">${posName(w[POS])} · หน้า ${w[PAGE]} ในหนังสือ</p><div class="center">${spk(s.card)}${slowBtn(s.card)}</div>${RISK[s.card] ? '<p class="tag">คำนี้มีหลายเสียง เสียงสังเคราะห์อาจอ่านอีกเสียง ให้ยึดพินอินบนจอ</p>' : ''}</div><div class="center" style="margin-top:22px">${r.pos ? '<button data-act="back">ย้อนกลับ</button>' : ''}<button class="main" id="next" data-act="next">จำแล้ว ไปต่อ</button></div></div>`;
+    view.innerHTML = `<div class="play">${bar}<p class="ask">คำใหม่ ฟังแล้วพูดตาม</p><div class="fc">${big(w)}${contour(w)}<p class="th">${esc(w[TH])}</p><p class="soft">${posName(w[POS])} · หน้า ${w[PAGE]} ในหนังสือ</p><div class="center">${spk(s.card)}${slowBtn(s.card)}</div>${RISK[s.card] ? `<p class="tag">${riskNote(s.card)}</p>` : ''}</div><div class="center" style="margin-top:22px">${r.pos ? '<button data-act="back">ย้อนกลับ</button>' : ''}<button class="main" id="next" data-act="next">จำแล้ว ไปต่อ</button></div></div>`;
     if (S.set.auto) say(s.card);
   } else ask(s, bar);
   $('#next')?.focus({ preventScroll: true });
@@ -328,7 +330,7 @@ const results = () => { const a = found(); $('#res').innerHTML = a.length ? `<p 
 const wordDlg = i => {
   const w = WORDS[i], p = S.prog[i], d = $('#word');
   const fam = [...new Set(w[HAN])].map(c => { const a = WORDS.reduce((x, v, j) => (j !== i && v[HAN].includes(c) && v[HAN] !== w[HAN] && x.push(j), x), []); return a.length ? `<h3 style="margin-top:18px">${zh(c)} อยู่ในอีก ${num(a.length)} คำ</h3><div class="fam">${a.slice(0, 8).map(j => `<button data-act="word" data-i="${j}">${zh(WORDS[j][HAN])}<small>${esc(WORDS[j][TH])}</small></button>`).join('')}</div>` : ''; }).join('');
-  d.innerHTML = `<div class="row" style="justify-content:space-between"><span class="tag">HSK${w[LV]} · ${tagName(w[TAG])}</span><button class="x" data-act="close" aria-label="ปิด">✕</button></div>${big(w)}<div class="center">${contour(w)}</div><p class="th">${esc(w[TH])}</p><p class="soft" style="text-align:center">${posName(w[POS])}</p><div class="center">${spk(i)}${slowBtn(i)}</div>${RISK[i] ? '<p class="note">คำนี้มีหลายเสียง เสียงสังเคราะห์อาจอ่านอีกเสียง ให้ยึดพินอินบนจอ</p>' : ''}${L.thirdPair(w) ? '<p class="note">เสียง 3 ติดกันสองพยางค์ เวลาพูดจริงพยางค์หน้าจะเปลี่ยนเป็นเสียง 2 แต่พินอินยังเขียนเสียง 3</p>' : ''}<p class="soft" style="margin-top:12px">ที่มา: หนังสือหน้า ${w[PAGE]}${p ? ` · เจอ ${p[2]} ครั้ง ถูก ${p[3]} ครั้ง` : ' · ยังไม่ได้เรียน'}</p>${fam}`;
+  d.innerHTML = `<div class="row" style="justify-content:space-between"><span class="tag">HSK${w[LV]} · ${tagName(w[TAG])}</span><button class="x" data-act="close" aria-label="ปิด">✕</button></div>${big(w)}<div class="center">${contour(w)}</div><p class="th">${esc(w[TH])}</p><p class="soft" style="text-align:center">${posName(w[POS])}</p><div class="center">${spk(i)}${slowBtn(i)}</div><p class="soft" style="text-align:center;margin-top:10px">${Sound.human(i) ? 'เสียงคนจีนอ่าน' : 'เสียงสังเคราะห์'} · <a href="https://translate.google.com/?sl=zh-CN&tl=th&op=translate&text=${encodeURIComponent(w[HAN])}" target="_blank" rel="noopener">ฟังเทียบใน Google แปลภาษา</a></p>${RISK[i] ? `<p class="note">${riskNote(i)}</p>` : ''}${L.thirdPair(w) ? '<p class="note">เสียง 3 ติดกันสองพยางค์ เวลาพูดจริงพยางค์หน้าจะเปลี่ยนเป็นเสียง 2 แต่พินอินยังเขียนเสียง 3</p>' : ''}<p class="soft" style="margin-top:12px">ที่มา: หนังสือหน้า ${w[PAGE]}${p ? ` · เจอ ${p[2]} ครั้ง ถูก ${p[3]} ครั้ง` : ' · ยังไม่ได้เรียน'}</p>${fam}`;
   if (!d.open) d.showModal(); d.scrollTop = 0; say(i);
 };
 
@@ -343,7 +345,7 @@ const progress = () => {
   <div class="two"><div><h2>แต่ละระดับ</h2><div class="lvbars">${[1, 2, 3, 4, 5, 6].map(l => { const a = L.levelIdx(WORDS, l), s = a.filter(i => S.prog[i]).length, k = a.filter(i => box(i) >= L.MASTER).length; return `<div><b>HSK${l}</b><span class="bar"><i class="s" style="width:${s / a.length * 100}%"></i><i style="width:${k / a.length * 100}%"></i></span><small>เรียน ${num(s)} แม่น ${num(k)} / ${num(a.length)}</small></div>`; }).join('')}</div>
   <h2 style="margin-top:34px">ข้อที่ตอบถูก 14 วัน</h2><div class="days">${ds.map(([d, v]) => `<div>${v || ''}<i style="height:${v / mx * 100}px"></i>${d}</div>`).join('')}</div></div>
   <div><h2>ตั้งค่า</h2><div class="set"><label>เป้าหมายต่อวัน<select id="sgoal">${[10, 20, 30, 50, 100].map(g => `<option ${g === S.set.goal ? 'selected' : ''} value="${g}">${g} ข้อ</option>`).join('')}</select></label>
-  <label>เสียงอ่านภาษาจีน<select id="svoice" ${vs.length ? '' : 'disabled'}>${vs.length ? vs.map(v => `<option value="${esc(v.voiceURI)}" ${v.voiceURI === S.set.voice ? 'selected' : ''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('') : '<option>ใช้เสียงเริ่มต้นของเครื่อง</option>'}</select></label><button data-act="test">ทดสอบเสียง ${zh('你好')}</button>
+  <label>เสียงอ่านภาษาจีน<select id="svoice"><option value="">เสียงในเกม (แนะนำ)</option>${vs.map(v => `<option value="${esc(v.voiceURI)}" ${v.voiceURI === S.set.voice ? 'selected' : ''}>เสียงของเครื่อง: ${esc(v.name)}</option>`).join('')}</select></label><button data-act="test">ทดสอบเสียง ${zh('你好')}</button><p class="soft" id="stest" aria-live="polite"></p>
   <label class="ck"><input type="checkbox" id="sauto" ${S.set.auto ? 'checked' : ''}>อ่านออกเสียงให้อัตโนมัติ</label><label class="ck"><input type="checkbox" id="ssfx" ${S.set.sfx ? 'checked' : ''}>เสียงเอฟเฟกต์ถูก/ผิด</label>
   <p class="soft">ความก้าวหน้าบันทึก${saved}</p><div class="row"><button data-act="tour">ดูคำแนะนำอีกครั้ง</button>${sure ? '<button class="main" data-act="wipe">ยืนยันลบทั้งหมด</button><button data-act="unsure">ไม่ลบ</button>' : '<button class="ghost" data-act="sure">ลบความก้าวหน้า</button>'}</div></div></div></div></section>`;
 };
@@ -357,7 +359,7 @@ const about = () => {
   <h2>คำแปลที่แก้จากต้นฉบับ</h2><p>หนังสือช่วง HSK6 พิมพ์สระอำตกใน ${ERRATA.length} คำ เกมนี้แก้ให้แล้วดังนี้</p><div class="scroll"><table><thead><tr><th>คำ</th><th>ในหนังสือ</th><th>แก้เป็น</th><th>หน้า</th></tr></thead><tbody>${ERRATA.map(e => `<tr><td>${zh(e[0])}</td><td>${esc(e[1])}</td><td>${esc(e[2])}</td><td>${e[3]}</td></tr>`).join('')}</tbody></table></div>
   <h2>หลักการฝึก</h2><ul><li>ให้ตอบคำถามแทนการอ่านซ้ำ: การทดสอบตัวเองช่วยให้จำได้นานกว่าการอ่านซ้ำ <a href="https://doi.org/10.1111/j.1467-9280.2006.01693.x">Roediger & Karpicke, 2006</a></li><li>ทบทวนแบบเว้นช่วง: งานทบทวนวรรณกรรมพบว่าการกระจายเวลาฝึกช่วยให้จำคำได้ดีกว่าฝึกรวด <a href="https://doi.org/10.1037/0033-2909.132.3.354">Cepeda และคณะ, 2006</a></li><li>เกมวรรณยุกต์: ผู้เรียนชาวอเมริกันแยกเสียงวรรณยุกต์จีนได้ดีขึ้นหลังฝึกฟัง <a href="https://doi.org/10.1121/1.428217">Wang และคณะ, 1999</a> (ไม่ใช่กลุ่มผู้พูดภาษาไทย ผลกับคนไทยอาจต่างไป)</li></ul>
   <p>ระยะทบทวน 1, 2, 4, 7, 15, 30 วัน เกณฑ์ “จำแม่น” (ผ่าน ${L.MASTER} รอบ) เกณฑ์ดาว และการแบ่งด่านละ 10 คำ เป็นค่าที่ออกแบบเอง ไม่ได้มาจากงานวิจัยโดยตรง</p>
-  <h2>ข้อจำกัดของเสียง</h2><ul><li>เสียงอ่านสร้างจาก<a href="https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesis">ระบบสังเคราะห์เสียงของเบราว์เซอร์</a> คุณภาพจึงต่างกันตามเครื่อง ไม่ใช่เสียงเจ้าของภาษา</li><li>คำที่มีหลายเสียง เช่น ${zh('还')} (hái / huán) ระบบอาจอ่านผิดเสียง จึงไม่นำมาใช้ในโจทย์ฟัง</li><li>เกมพูดตรวจได้ว่าเบราว์เซอร์ได้ยินเป็นคำอะไร แต่ไม่ได้วัดความแม่นของวรรณยุกต์</li></ul></section>`;
+  <h2>เสียงอ่าน</h2><ul><li>${num(c((w, i) => Sound.human(i)))} คำเป็นเสียงคนจีนอ่าน จากคลังเปิด <a href="https://github.com/hugolpz/audio-cmn">Audio-CMN</a> (CC BY-SA 4.0, 2015) โดย Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez เราตัดช่วงเงียบ ปรับความดัง และรวมไฟล์ใหม่ ไฟล์เสียงชุดนี้จึงใช้สัญญาอนุญาต <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> เช่นกัน</li><li>อีก ${num(c((w, i) => !Sound.human(i)))} คำที่คลังไม่มี หรือเป็นคำที่อ่านได้หลายแบบ ใช้เสียงสังเคราะห์จาก <a href="https://github.com/myshell-ai/MeloTTS">MeloTTS</a> (MIT) โดยกำหนดเสียงตามพินอินในหนังสือ กดดูคำในคลังศัพท์จะบอกว่าเป็นเสียงแบบไหน</li><li>ตรวจไฟล์เสียงด้วยโปรแกรมรู้จำเสียงพูด ยังไม่ได้ให้ผู้สอนฟังตรวจทีละคำ</li><li>เกมพูดตรวจได้ว่าเบราว์เซอร์ได้ยินเป็นคำอะไร แต่ไม่ได้วัดความแม่นของวรรณยุกต์</li></ul></section>`;
 };
 
 /* ---------- น้องเปาจื่อแนะนำ ---------- */
@@ -394,12 +396,13 @@ const PAGES = { home, games, words, progress, about }, NAV = [['home', 'เร�
 const cur = () => { const h = location.hash.slice(1); return PAGES[h] ? h : 'home'; };
 const route = () => { quit(); if (ti < 0) closeTour(); if ($('#word').open) $('#word').close(); const c = cur(); $('#nav').innerHTML = NAV.map(([k, l]) => `<a href="#${k}" ${k === c ? 'aria-current="page"' : ''}>${l}</a>`).join(''); PAGES[c](); voiceNote(); scrollTo(0, 0); };
 const go = h => { if (location.hash === '#' + h || (!location.hash && h === 'home')) route(); else location.hash = h; };
-const voiceNote = () => { $('#vn')?.remove(); if (Sound.state() === 'none' && !run && cur() !== 'about' && $('.wrap:last-child')) view.insertAdjacentHTML('beforeend', '<div class="wrap" id="vn" style="padding-top:0"><p class="note">เครื่องนี้ยังไม่มีเสียงภาษาจีน ลองเปิดด้วย Chrome, Edge หรือ Safari หรือเพิ่มเสียงภาษาจีน (จีนแผ่นดินใหญ่) ในการตั้งค่าภาษาของเครื่อง ระหว่างนี้โจทย์ฟังกดดูพินอินแทนได้</p></div>'); };
-Sound.onChange(() => { if (!document.body.classList.contains('playing')) { voiceNote(); if (cur() === 'progress') progress(); } });
+const SNOTE = { blocked: 'เบราว์เซอร์ยังไม่ให้เล่นเสียง แตะปุ่มลำโพงอีกครั้ง', fail: 'โหลดไฟล์เสียงไม่ได้ เช็กอินเทอร์เน็ตแล้วแตะลำโพงอีกครั้ง' };
+const voiceNote = () => { $('#vn')?.remove(); const t = SNOTE[Sound.state()]; if (t) document.body.insertAdjacentHTML('beforeend', `<p id="vn" role="status">${t}</p>`); };
+Sound.onChange(voiceNote);
 
 const ACT = {
   say: d => say(+d.i, d.slow === '1'), help, tour: () => tour(0), tnext: () => tour(ti + 1), skip: () => { if (ti >= 0) { S.toured = true; keep(); } closeTour(); },
-  test: () => Sound.say('你好', { voice: S.set.voice }), lv: d => { S.lv = +d.l; keep(); const y = scrollY; PAGES[cur()](); voiceNote(); scrollTo(0, y); $(`[data-act=lv][data-l="${d.l}"]`)?.focus({ preventScroll: true }); }, scope: d => { scope = d.s; games(); voiceNote(); },
+  test: async () => { const o = $('#stest'); if (o) o.textContent = 'กำลังโหลดเสียง…'; await say(HELLO); if (o) o.textContent = SNOTE[Sound.state()] || 'เล่นแล้ว ถ้าไม่ได้ยิน ให้เพิ่มเสียงเครื่อง ปิดโหมดเงียบ และดูว่าต่อหูฟังหรือบลูทูธอยู่ไหม'; }, lv: d => { S.lv = +d.l; keep(); const y = scrollY; PAGES[cur()](); voiceNote(); scrollTo(0, y); $(`[data-act=lv][data-l="${d.l}"]`)?.focus({ preventScroll: true }); }, scope: d => { scope = d.s; games(); voiceNote(); },
   unit: d => startUnit(+d.k), review: startReview, again: () => again?.(), home: () => go('home'), leave: () => { quit(); route(); },
   'g-drop': startDrop, 'g-match': startMatch, 'g-listen': () => startQuiz('listen'), 'g-tone': () => startQuiz('tone'), 'g-build': () => startQuiz('build'), 'g-speak': startSpeak,
   next: () => { if (!run) return; const s = run.steps[run.pos]; if (s.type && !s.done) return; run.pos++; step(); }, back: () => { run.pos--; while (run.pos > 0 && run.steps[run.pos].type) run.pos--; step(); },

@@ -59,3 +59,20 @@ test('speech check: exact word, homophone, wrong word', () => {
   const m = L.readings(WORDS), w = WORDS[at('是')];
   assert.equal(L.heard(w, '是。', m), 2); assert.equal(L.heard(w, '事', m), 1); assert.equal(L.heard(w, '水', m), 0); assert.equal(L.heard(w, 'shi', m), 0);
 });
+test('every word has one audio clip and a lesson needs one file only', () => {
+  const C = new Function(src('audio/index.js') + 'return CLIPS;')(), where = [];
+  assert.match(C.src, /^[wst]{5400}$/);
+  for (const [name, ids, len] of C.packs) {
+    const b = readFileSync(new URL(`../chinese-game/audio/${name}.mp3`, import.meta.url));
+    assert.equal(ids.length, len.length);
+    assert.ok(b.length >= 96 * len.reduce((a, x) => a + x, 0), name);   // 96 ไบต์ต่อเฟรม
+    let p = 0;
+    ids.forEach((i, k) => {
+      assert.equal(where[i], undefined, WORDS[i][1]); where[i] = name;
+      assert.equal(b[p * 96], 0xff, WORDS[i][1]);                        // เริ่มตรงหัวเฟรม MP3
+      assert.ok(len[k] * .024 > .3 && len[k] * .024 < 4, WORDS[i][1] + ' ' + len[k] * .024); p += len[k];
+    });
+  }
+  assert.equal(where.filter(Boolean).length, 5400);
+  for (let lv = 1; lv <= 6; lv++) for (let k = 0; k < L.unitCount(WORDS, lv); k++) assert.equal(new Set(L.unit(WORDS, lv, k).map(i => where[i])).size, 1);
+});
