@@ -1,5 +1,5 @@
-import numpy as np, onnxruntime as ort, json, re, subprocess, wave, unicodedata
-P='/tmp/claude-0/s/100477127014/scratchpad/tts/'
+import os, numpy as np, onnxruntime as ort, json, re, subprocess, wave, unicodedata
+P=os.environ['WORK']+'/'
 A=P+'sherpa-onnx-paraformer-zh-small-2024-03-09/'; M=P+'vits-melo-tts-zh_en/'
 so=ort.SessionOptions(); so.intra_op_num_threads=1; so.inter_op_num_threads=1; so.log_severity_level=3
 def decode(f,sr): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f,'-ac','1','-ar',str(sr),'-f','s16le','-'],capture_output=True,check=True).stdout,np.int16).astype(np.float32)/32768

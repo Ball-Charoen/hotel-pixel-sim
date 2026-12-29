@@ -1,9 +1,9 @@
-import sys;sys.path.insert(0,'/tmp/claude-0/s/100477127014/scratchpad/tts')
+import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import numpy as np,json,glob,os,subprocess
 from concurrent.futures import ThreadPoolExecutor
-P='/tmp/claude-0/s/100477127014/scratchpad/tts/';O='/home/user/hotel-pixel-sim/chinese-game/audio/';os.makedirs(O,exist_ok=True)
+P=os.environ['WORK']+'/';O=os.environ['GAME']+'/audio/';os.makedirs(O,exist_ok=True)
 order=json.load(open(P+'order.json'));src={}
-for f in glob.glob(P+'res*.jsonl'):
+for f in sorted(glob.glob(P+'res*.jsonl')):
     for l in open(f): r=json.loads(l);src[r['i']]=r['src'][0]
 def one(p):
     name,ids=p;buf=[];ln=[]

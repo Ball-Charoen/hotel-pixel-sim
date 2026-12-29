@@ -1,7 +1,7 @@
-import sys;sys.path.insert(0,'/tmp/claude-0/s/100477127014/scratchpad/tts')
+import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 import os
-k=int(sys.argv[1]);pl=json.load(open(P+'plan.json'))[k::4];a=ASR();R='/home/user/hugolpz/audio-cmn/';out=open(P+f'res{k}.jsonl','w')
+k=int(sys.argv[1]);pl=json.load(open(P+'plan.json'))[k::4];a=ASR();R=os.environ['CMN']+'/';out=open(P+f'res{k}.jsonl','w')
 def norm(x):
     n=len(x)//240;e=np.sqrt((x[:n*240].reshape(n,240)**2).mean(1));act=e[e>e.max()*.1];g=.11/np.sqrt((act**2).mean());x=x*g
     p=np.abs(x).max(); 

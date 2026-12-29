@@ -1,7 +1,7 @@
 import fs from 'fs';import vm from 'vm';
-const G='/home/user/hotel-pixel-sim/chinese-game/';const c={};vm.createContext(c);
+const G=process.env.GAME+'/';const c={};vm.createContext(c);
 vm.runInContext(fs.readFileSync(G+'words.js','utf8')+fs.readFileSync(G+'logic.js','utf8')+';globalThis.W=WORDS;globalThis.L=L',c);const {W,L}=c;
-const R='/home/user/hugolpz/audio-cmn/64k/';
+const R=process.env.CMN+'/64k/';
 const hsk=new Set(fs.readdirSync(R+'hsk').map(f=>f.slice(4,-4)));const syl=new Set(fs.readdirSync(R+'syllabs').map(f=>f.slice(4,-4)));
 const ced=JSON.parse(fs.readFileSync('ced/package/'+process.argv[2],'utf8'));
 const read={};for(const e of ced){const s=e.simplified??e.s,p=e.pinyin??e.p;if(!s||!p)continue;const d=(e.english??e.definitions??e.d??[]).toString();if(/^[A-Z]/.test(p)&&s.length===1)continue;if(/^(old |archaic |erhua )?variant of|^see |^used in |^\(archaic|^\(literary|^\(bound form\)$/i.test(d))continue;(read[s]??=new Set).add(p.toLowerCase().replace(/ /g,''))}

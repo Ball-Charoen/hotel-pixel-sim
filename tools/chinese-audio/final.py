@@ -1,6 +1,6 @@
-import sys;sys.path.insert(0,'/tmp/claude-0/s/100477127014/scratchpad/tts')
+import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *;import re
-k=int(sys.argv[1]);a=ASR();pl=json.load(open(P+'plan.json'));O='/home/user/hotel-pixel-sim/chinese-game/audio/'
+k=int(sys.argv[1]);a=ASR();pl=json.load(open(P+'plan.json'));O=os.environ['GAME']+'/audio/'
 t=open(O+'index.js').read();pk=json.loads(t[t.index('packs: ')+7:t.rindex('}')]);srcs=re.search(r'src: "(\w+)"',t)[1]
 out=open(P+f'fin{k}.jsonl','w')
 for name,ids,ln in pk[k::4]:
