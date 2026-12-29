@@ -24,6 +24,8 @@ export function buildChinese(out) {
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#ff9a3d"><meta name="apple-mobile-web-app-title" content="เปาจื่อ">
 </head>`).replace('<script src="app.js">', '<script src="supabase.js"></script>\n<script src="account.js"></script>\n<script src="pwa.js"></script>\n<script src="app.js">');
+  // Google asks the home page to say what the app is and to link the same privacy policy as the sign-in screen
+  html = html.replace('</main>', `</main>\n<footer class="wrap foot"><p>เปาจื่อพาเรียนจีน เกมฝึกคำศัพท์จีน HSK 1–6 พร้อมเสียงอ่าน เล่นฟรี</p><a href="privacy.html">นโยบายความเป็นส่วนตัว</a></footer>`);
   html = stamp(html);
   writeFileSync(at('index.html'), html);
   writeFileSync(at('privacy.html'), stamp(readFileSync(at('privacy.html'), 'utf8')));

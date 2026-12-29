@@ -18,6 +18,7 @@ test('web build: every file the page and the offline cache need exists', () => {
     for (const f of r.shell) assert.ok(existsSync(new URL(f === './' ? 'index.html' : f.split('?')[0], out)), f);
     const at = f => html.indexOf(f);
     for (const f of ['supabase.js', 'account.js', 'pwa.js']) assert.ok(at(f) > 0 && at(f) < at('app.js?v='), f + ' loads before app.js');
+    assert.match(html, /<footer[^]*href="privacy\.html"/, 'home page links the privacy policy');
     assert.ok(!/__(BUILD|SHELL|AUDIO)__/.test(sw)); new vm.Script(sw);
     assert.match(readFileSync(new URL('audio/index.js', out), 'utf8'), new RegExp(`CLIPS\\.v = '${r.audio}'`));
     assert.ok(sw.includes(`AUDIO_V = '${r.audio}'`), 'offline cache and player use the same audio version');
