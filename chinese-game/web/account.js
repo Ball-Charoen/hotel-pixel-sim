@@ -1,8 +1,8 @@
 // บัญชีผู้เล่นบนเว็บ (GitHub Pages): ล็อกอินด้วย Google ผ่าน Supabase และเก็บความก้าวหน้าไว้ในบัญชี
 // URL และ publishable key เปิดเผยได้ตามการออกแบบ สิทธิ์คุมที่ฐานข้อมูล (chinese-game/supabase/setup.sql)
-// โปรเจกต์ Supabase ของเกมจีนแยกจากเกมโรงแรม ระหว่างที่ยังเว้นว่าง เกมเล่นได้แบบไม่ล็อกอิน
+// โปรเจกต์ Supabase ของเกมจีน (chinese-game) แยกจากเกมโรงแรม ถ้าเว้นว่างทั้งคู่ เกมเล่นได้แบบไม่ล็อกอิน
 const Account = (() => {
-  const URL_ = '', KEY = '';
+  const URL_ = 'https://thawcmqgspotdweixucl.supabase.co', KEY = 'sb_publishable_gjU5VD6T2RNxqT3x_Sx7MQ_PQV8qwNm';
   const LAST = 'baozi-hsk-user', TABLE = 'chinese_progress';
   const watch = [];
   let user = null, error = '', known = false; // known = ตรวจการล็อกอินเสร็จแล้วอย่างน้อยหนึ่งครั้ง

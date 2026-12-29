@@ -23,9 +23,9 @@
 - ฐานข้อมูล: โปรเจกต์ Supabase ของเกมจีนเอง แยกจากเกมโรงแรม ตารางอยู่ใน `supabase/setup.sql` ผู้เล่นอ่านและแก้ได้เฉพาะแถวของตัวเอง
 
 ### ตั้งค่าครั้งแรก
-1. สร้างโปรเจกต์ใหม่ใน Supabase แล้วใส่ Project URL และ Publishable key ใน `web/account.js` (สองค่านี้เปิดเผยได้ ส่วน secret key และรหัสฐานข้อมูลห้ามใส่ใน GitHub หรือแชต)
-2. SQL Editor: รัน `supabase/setup.sql`
-3. Google Auth Platform: สร้าง OAuth client แบบ Web application ใส่ Authorized JavaScript origins เป็น `https://ball-charoen.github.io` และ Authorized redirect URI เป็น `<Project URL>/auth/v1/callback`
+1. (ทำแล้ว 29 ธ.ค. 2026) โปรเจกต์ `chinese-game` ที่ `https://thawcmqgspotdweixucl.supabase.co` ค่าอยู่ใน `web/account.js` (secret key และรหัสฐานข้อมูลห้ามใส่ใน GitHub หรือแชต)
+2. (ทำแล้ว) ตาราง: `supabase/setup.sql`
+3. Google Auth Platform: สร้าง OAuth client แบบ Web application ใส่ Authorized JavaScript origins เป็น `https://ball-charoen.github.io` และ Authorized redirect URI เป็น `https://thawcmqgspotdweixucl.supabase.co/auth/v1/callback`
 4. Authentication → Providers → Google: เปิดใช้ วาง Client ID และ Client Secret
 5. Authentication → URL Configuration: ใส่ `https://ball-charoen.github.io/hotel-pixel-sim/chinese/` ทั้ง Site URL และ Redirect URLs
 
