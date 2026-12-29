@@ -8,7 +8,7 @@ export function buildChinese(out) {
   const root = new URL('../', import.meta.url), game = new URL('chinese-game/', root), at = f => new URL(f, out);
   const hash = (...b) => { const h = createHash('sha256'); b.forEach(x => h.update(x)); return h.digest('hex').slice(0, 10); };
   rmSync(out, { recursive: true, force: true }); mkdirSync(out, { recursive: true });
-  cpSync(game, out, { recursive: true, filter: s => !/(README-TH\.md|[\\/]web)$/.test(s) });
+  cpSync(game, out, { recursive: true, filter: s => !/(README-TH\.md|[\\/]web|[\\/]supabase)$/.test(s) });
   cpSync(new URL('web/', game), out, { recursive: true });
   cpSync(new URL('node_modules/@supabase/supabase-js/dist/umd/supabase.js', root), at('supabase.js'));
 

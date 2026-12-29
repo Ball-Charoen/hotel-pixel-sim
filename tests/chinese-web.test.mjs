@@ -28,15 +28,18 @@ test('web build: every file the page and the offline cache need exists', () => {
 
 test('the plain game page stays free of account code', () => assert.ok(!/supabase|account\.js|manifest/.test(src('chinese-game/index.html'))));
 
-test('account: same project as the hotel game, separate sign-in storage', () => {
+test('account: its own Supabase project, never the hotel game one', () => {
   const a = src('chinese-game/web/account.js'), h = src('src/net/classroom.js');
-  for (const k of [/https:\/\/\w+\.supabase\.co/, /sb_publishable_\w+/]) assert.equal(a.match(k)[0], h.match(k)[0]);
+  const [, url, key] = a.match(/const URL_ = '([^']*)', KEY = '([^']*)'/);
+  assert.equal(!!url, !!key, 'URL and key are filled in together');
+  if (url) { assert.match(url, /^https:\/\/\w+\.supabase\.co$/); assert.match(key, /^sb_publishable_/); }
+  assert.ok(!url || !h.includes(url));
   assert.notEqual(a.match(/storageKey: '([^']+)'/)[1], h.match(/storageKey: '([^']+)'/)[1]);
   assert.ok(!/service_role|sb_secret/.test(a));
 });
 
 test('chinese_progress: row-level security, own row only, no anonymous users', () => {
-  const s = src('supabase/migrations/20261229000000_chinese_progress.sql');
+  const s = src('chinese-game/supabase/setup.sql');
   assert.match(s, /enable row level security/); assert.match(s, /revoke all on public\.chinese_progress from anon/);
   const p = s.slice(s.indexOf('create policy'), s.indexOf('create or replace'));
   assert.equal(p.match(/user_id = \(select auth\.uid\(\)\)/g).length, 2); assert.equal(p.match(/is_anonymous/g).length, 2);

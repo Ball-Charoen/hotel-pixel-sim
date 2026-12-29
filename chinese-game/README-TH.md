@@ -20,13 +20,14 @@
 - ลิงก์: https://ball-charoen.github.io/hotel-pixel-sim/chinese/ (ขึ้นเองเมื่อ push เข้า `main`)
 - `web/` คือไฟล์ที่ใช้เฉพาะบนเว็บ: `account.js` ล็อกอินและบันทึกเข้าบัญชี · `pwa.js` + `sw.js` ติดตั้งเป็นแอปและเล่นไม่มีเน็ต · `privacy.html` หน้าความเป็นส่วนตัว
 - `scripts/build-chinese.mjs` ประกอบไฟล์ลง `dist/chinese/` · ทดสอบด้วย `node --test tests/chinese-web.test.mjs`
-- ตารางข้อมูล: `supabase/migrations/20261229000000_chinese_progress.sql` ผู้เล่นอ่านและแก้ได้เฉพาะแถวของตัวเอง
+- ฐานข้อมูล: โปรเจกต์ Supabase ของเกมจีนเอง แยกจากเกมโรงแรม ตารางอยู่ใน `supabase/setup.sql` ผู้เล่นอ่านและแก้ได้เฉพาะแถวของตัวเอง
 
-### ตั้งค่าครั้งแรก (เจ้าของทำเอง)
-0. ถ้าโปรเจกต์ Supabase ถูกพัก (แพ็กเกจฟรีพักเองเมื่อไม่มีการใช้งาน 7 วัน) ให้กด Resume ก่อน: https://supabase.com/docs/guides/platform/free-project-pausing
-1. Supabase → SQL Editor: วางเนื้อหาไฟล์ migration ด้านบน แล้วกด Run
-2. Google Auth Platform: สร้าง OAuth client แบบ Web application ใส่ Authorized JavaScript origins เป็น `https://ball-charoen.github.io` และ Authorized redirect URI เป็น `https://hyxrvdnijzyymlerspah.supabase.co/auth/v1/callback`
-3. Supabase → Authentication → Providers → Google: เปิดใช้ วาง Client ID และ Client Secret (ห้ามใส่ Secret ใน GitHub หรือแชต)
-4. Supabase → Authentication → URL Configuration → Redirect URLs: เพิ่ม `https://ball-charoen.github.io/hotel-pixel-sim/chinese/`
+### ตั้งค่าครั้งแรก
+1. สร้างโปรเจกต์ใหม่ใน Supabase แล้วใส่ Project URL และ Publishable key ใน `web/account.js` (สองค่านี้เปิดเผยได้ ส่วน secret key และรหัสฐานข้อมูลห้ามใส่ใน GitHub หรือแชต)
+2. SQL Editor: รัน `supabase/setup.sql`
+3. Google Auth Platform: สร้าง OAuth client แบบ Web application ใส่ Authorized JavaScript origins เป็น `https://ball-charoen.github.io` และ Authorized redirect URI เป็น `<Project URL>/auth/v1/callback`
+4. Authentication → Providers → Google: เปิดใช้ วาง Client ID และ Client Secret
+5. Authentication → URL Configuration: ใส่ `https://ball-charoen.github.io/hotel-pixel-sim/chinese/` ทั้ง Site URL และ Redirect URLs
 
-คู่มือ: https://supabase.com/docs/guides/auth/social-login/auth-google
+แพ็กเกจฟรีจะพักโปรเจกต์ที่แทบไม่มีการใช้งาน 7 วัน เปิดกลับได้จาก Dashboard: https://supabase.com/docs/guides/platform/free-project-pausing
+คู่มือล็อกอิน: https://supabase.com/docs/guides/auth/social-login/auth-google

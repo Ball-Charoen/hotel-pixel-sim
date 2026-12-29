@@ -1,8 +1,8 @@
 // บัญชีผู้เล่นบนเว็บ (GitHub Pages): ล็อกอินด้วย Google ผ่าน Supabase และเก็บความก้าวหน้าไว้ในบัญชี
-// URL และคีย์นี้เปิดเผยได้ตามการออกแบบ สิทธิ์คุมที่ฐานข้อมูล (supabase/migrations/20261229000000_chinese_progress.sql)
-// ใช้โปรเจกต์ Supabase เดียวกับเกมโรงแรม แต่แยก storageKey การล็อกอินของสองเกมจึงไม่ทับกัน
+// URL และ publishable key เปิดเผยได้ตามการออกแบบ สิทธิ์คุมที่ฐานข้อมูล (chinese-game/supabase/setup.sql)
+// โปรเจกต์ Supabase ของเกมจีนแยกจากเกมโรงแรม ระหว่างที่ยังเว้นว่าง เกมเล่นได้แบบไม่ล็อกอิน
 const Account = (() => {
-  const URL_ = 'https://hyxrvdnijzyymlerspah.supabase.co', KEY = 'sb_publishable_fAoTsDCozBfOv8GRpRhfgA_F97Ij5sL';
+  const URL_ = '', KEY = '';
   const LAST = 'baozi-hsk-user', TABLE = 'chinese_progress';
   const watch = [];
   let user = null, error = '', known = false; // known = ตรวจการล็อกอินเสร็จแล้วอย่างน้อยหนึ่งครั้ง
@@ -15,9 +15,10 @@ const Account = (() => {
   const back = new URLSearchParams(location.search + '&' + location.hash.slice(1));
   if (back.get('error')) { error = back.get('error') === 'access_denied' ? 'ยกเลิกการล็อกอินแล้ว เล่นต่อแบบไม่ล็อกอินได้' : 'ล็อกอินไม่สำเร็จ ลองใหม่อีกครั้ง'; history.replaceState(null, '', location.pathname); }
 
-  const sb = supabase.createClient(URL_, KEY, { auth: { flowType: 'pkce', storageKey: 'baozi-hsk:auth', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
-  user = read(); // ไม่มีเน็ตก็ยังเปิดความก้าวหน้าของคนที่ล็อกอินไว้ได้
-  sb.auth.onAuthStateChange((event, session) => {
+  const SOON = 'ระบบล็อกอินกำลังเตรียมอยู่ ตอนนี้กด “เล่นโดยไม่ล็อกอิน” ได้เลย';
+  const sb = URL_ && supabase.createClient(URL_, KEY, { auth: { flowType: 'pkce', storageKey: 'baozi-hsk:auth', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+  if (sb) user = read(); else known = true; // ไม่มีเน็ตก็ยังเปิดความก้าวหน้าของคนที่ล็อกอินไว้ได้
+  if (sb) sb.auth.onAuthStateChange((event, session) => {
     const u = slim(session?.user);
     if (u) { error = ''; user = u; write(u); }
     else if (event === 'SIGNED_OUT' || (event === 'INITIAL_SESSION' && navigator.onLine)) { user = null; write(null); }
@@ -28,9 +29,10 @@ const Account = (() => {
   const must = r => { if (r.error) throw r.error; return r.data; };
   const signIn = async () => {
     error = '';
+    if (!sb) { error = SOON; tell(); return; }
     try { // ถ้าผู้ดูแลยังไม่เปิด Google ใน Supabase ให้บอกตรงนี้ ดีกว่าพาไปหน้า error
       const r = await fetch(URL_ + '/auth/v1/settings', { headers: { apikey: KEY } });
-      if (r.ok && (await r.json()).external?.google === false) { error = 'ระบบล็อกอินกำลังเตรียมอยู่ ตอนนี้กด “เล่นโดยไม่ล็อกอิน” ได้เลย'; tell(); return; }
+      if (r.ok && (await r.json()).external?.google === false) { error = SOON; tell(); return; }
     } catch { error = navigator.onLine ? 'ระบบล็อกอินยังไม่พร้อม ตอนนี้กด “เล่นโดยไม่ล็อกอิน” ได้เลย' : 'ต่ออินเทอร์เน็ตไม่ได้ ลองใหม่อีกครั้ง'; tell(); return; }
     const { error: e } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } } });
     if (e) { error = 'เปิดหน้าล็อกอินไม่ได้ เช็กอินเทอร์เน็ตแล้วลองใหม่'; tell(); }
