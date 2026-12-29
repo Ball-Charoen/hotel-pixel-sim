@@ -31,7 +31,7 @@ const Account = (() => {
     try { // ถ้าผู้ดูแลยังไม่เปิด Google ใน Supabase ให้บอกตรงนี้ ดีกว่าพาไปหน้า error
       const r = await fetch(URL_ + '/auth/v1/settings', { headers: { apikey: KEY } });
       if (r.ok && (await r.json()).external?.google === false) { error = 'ระบบล็อกอินกำลังเตรียมอยู่ ตอนนี้กด “เล่นโดยไม่ล็อกอิน” ได้เลย'; tell(); return; }
-    } catch { error = 'ต่ออินเทอร์เน็ตไม่ได้ ลองใหม่อีกครั้ง'; tell(); return; }
+    } catch { error = navigator.onLine ? 'ระบบล็อกอินยังไม่พร้อม ตอนนี้กด “เล่นโดยไม่ล็อกอิน” ได้เลย' : 'ต่ออินเทอร์เน็ตไม่ได้ ลองใหม่อีกครั้ง'; tell(); return; }
     const { error: e } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } } });
     if (e) { error = 'เปิดหน้าล็อกอินไม่ได้ เช็กอินเทอร์เน็ตแล้วลองใหม่'; tell(); }
   };

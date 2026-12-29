@@ -23,8 +23,9 @@
 - ตารางข้อมูล: `supabase/migrations/20261229000000_chinese_progress.sql` ผู้เล่นอ่านและแก้ได้เฉพาะแถวของตัวเอง
 
 ### ตั้งค่าครั้งแรก (เจ้าของทำเอง)
+0. ถ้าโปรเจกต์ Supabase ถูกพัก (แพ็กเกจฟรีพักเองเมื่อไม่มีการใช้งาน 7 วัน) ให้กด Resume ก่อน: https://supabase.com/docs/guides/platform/free-project-pausing
 1. Supabase → SQL Editor: วางเนื้อหาไฟล์ migration ด้านบน แล้วกด Run
-2. Google Auth Platform: สร้าง OAuth client แบบ Web application ใส่ Authorized redirect URI เป็น `https://hyxrvdnijzyymlerspah.supabase.co/auth/v1/callback`
+2. Google Auth Platform: สร้าง OAuth client แบบ Web application ใส่ Authorized JavaScript origins เป็น `https://ball-charoen.github.io` และ Authorized redirect URI เป็น `https://hyxrvdnijzyymlerspah.supabase.co/auth/v1/callback`
 3. Supabase → Authentication → Providers → Google: เปิดใช้ วาง Client ID และ Client Secret (ห้ามใส่ Secret ใน GitHub หรือแชต)
 4. Supabase → Authentication → URL Configuration → Redirect URLs: เพิ่ม `https://ball-charoen.github.io/hotel-pixel-sim/chinese/`
 
