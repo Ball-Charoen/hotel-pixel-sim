@@ -4,7 +4,7 @@ const Sound = (() => {
   const FRAME = 96, SEC = .024;
   const at = [];                       // คำที่ i → [ไฟล์, เฟรมเริ่ม, จำนวนเฟรม]
   CLIPS.packs.forEach(([name, ids, len]) => { let p = 0; ids.forEach((i, k) => { at[i] = [name, p, len[k]]; p += len[k]; }); });
-  const url = name => `audio/${name}.mp3`;
+  const url = name => `audio/${name}.mp3${CLIPS.v ? '?v=' + CLIPS.v : ''}`; // v มีเฉพาะบนเว็บ ต้องตรงกับที่ pwa.js เก็บไว้
 
   let state = 'idle', seq = 0, ctx, clipUrl, cut;   // idle | ok | blocked | fail
   const watch = [], set = s => { if (s !== state) { state = s; watch.forEach(f => f()); } };

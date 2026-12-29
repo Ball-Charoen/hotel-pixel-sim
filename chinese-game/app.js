@@ -15,10 +15,12 @@ const tagName = t => t === 'n' ? 'คำใหม่ใน HSK 3.0' : { '=': '�
 const TONES = ['', 'เสียง 1 สูงเรียบ', 'เสียง 2 ขึ้น', 'เสียง 3 ต่ำแล้วขึ้น', 'เสียง 4 ตก', 'เสียงเบา'];
 
 /* ---------- บันทึก ---------- */
-const KEY = 'baozi-hsk-v1';
+const BASE = 'baozi-hsk-v1'; let KEY = BASE; // คนที่ล็อกอินใช้ BASE:รหัสผู้ใช้ เครื่องที่ใช้ร่วมกันจึงไม่ปนกัน
+const web = typeof Account === 'undefined' ? null : Account, pwa = typeof Pwa === 'undefined' ? null : Pwa;
 const blank = () => ({ v: 1, lv: 1, prog: {}, units: {}, days: {}, best: {}, reset: 0, set: { goal: 20, sfx: true, auto: true, voice: '' }, toured: false });
 let S = blank(), cloud = null, cloudT, saved = 'ในเบราว์เซอร์เครื่องนี้';
-try { const o = JSON.parse(localStorage.getItem(KEY)); if (o?.v === 1) S = { ...S, ...o, set: { ...S.set, ...o.set } }; } catch { /* เริ่มใหม่ */ }
+const stored = k => { const b = blank(); try { const o = JSON.parse(localStorage.getItem(k)); if (o?.v === 1) return { ...b, ...o, set: { ...b.set, ...o.set } }; } catch { /* เริ่มใหม่ */ } return b; };
+S = stored(KEY);
 const keep = () => {
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { saved = 'ชั่วคราว (เบราว์เซอร์ไม่อนุญาตให้บันทึก)'; }
   if (cloud) { clearTimeout(cloudT); cloudT = setTimeout(push, 2500); }
@@ -28,12 +30,37 @@ let pushing = false;
 const push = async () => {
   if (pushing) { clearTimeout(cloudT); cloudT = setTimeout(push, 1500); return; }
   pushing = true;
-  try { await cloud.set({ s: JSON.stringify(core()) }); saved = 'ในบัญชี Claude ของคุณ (ใช้ต่อได้ทุกเครื่อง)'; } catch { saved = 'ในเบราว์เซอร์เครื่องนี้'; }
-  pushing = false;
+  const c = cloud, me = KEY; if (!c) { pushing = false; return; }
+  try {
+    if (c.get && !navigator.onLine) throw 0;
+    if (c.get) { const far = await c.get(); if (me !== KEY) return; if (far) S = { ...S, ...L.merge(core(), far) }; } // รวมกับที่เล่นจากเครื่องอื่นก่อนบันทึก
+    await c.set(c.get ? core() : { s: JSON.stringify(core()) }); if (me === KEY) saved = c.label || 'ในบัญชี Claude ของคุณ (ใช้ต่อได้ทุกเครื่อง)';
+  } catch { if (me === KEY) saved = c.label ? 'ในเครื่องนี้ก่อน จะส่งเข้าบัญชีเมื่อต่อเน็ตได้' : 'ในเบราว์เซอร์เครื่องนี้'; } finally { pushing = false; const o = $('#saved'); if (o) o.textContent = saved; }
 };
+
+/* บัญชี Google (เฉพาะบนเว็บ) */
+let who = null;
+const flush = () => { if (cloud && web) { clearTimeout(cloudT); push(); } };
+const pull = async () => { // เอาความก้าวหน้าจากบัญชีมารวม
+  const me = KEY; await push(); if (me !== KEY) return;
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* ยังอยู่ในหน้านี้ */ }
+  if (!run && !stopGame && ti < 0 && !$('#word').open) route();
+};
+const enter = u => {
+  if ((u?.id || null) === (who?.id || null)) { acct(); if (cloud && web) pull(); return; }
+  const guest = who ? null : S; clearTimeout(cloudT); quit();
+  who = u; KEY = u ? BASE + ':' + u.id : BASE; S = stored(KEY); cloud = null; saved = 'ในเบราว์เซอร์เครื่องนี้';
+  if (guest) { S.toured ||= guest.toured; if (!localStorage.getItem(KEY)) { S.set = guest.set; S.lv = guest.lv; } }
+  $('#login').close(); acct(); route();
+  if (!u) return;
+  cloud = { get: () => web.get(u.id), set: d => web.set(u.id, d), label: `ในบัญชี ${u.email} (ใช้ต่อได้ทุกเครื่อง)` };
+  pull().then(() => { if (guest && Object.keys(guest.prog).length && !S.asked && who === u) offer(guest); });
+};
+const offer = g => { offered = g; bubble('open', 'book', 'เอาผลการเล่นเดิมมาด้วยไหม', `เครื่องนี้มี ${num(Object.keys(g.prog).length)} คำที่เล่นไว้ก่อนล็อกอิน ถ้าเป็นของคุณ เราย้ายเข้าบัญชีให้ได้`, '<div class="row"><button data-act="nomove">ไม่ใช่ของฉัน</button><button class="main" data-act="move">ย้ายเข้าบัญชี</button></div>'); };
+let offered = null;
 (async () => {
   try {
-    if (!window.claude?.use) return;
+    if (web || !window.claude?.use) return;
     const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
     const id = await user?.id(); if (!db || !id) return;
     const doc = db.doc('data/users/' + id + '/progress'), snap = await doc.get();
@@ -347,7 +374,28 @@ const progress = () => {
   <div><h2>ตั้งค่า</h2><div class="set"><label>เป้าหมายต่อวัน<select id="sgoal">${[10, 20, 30, 50, 100].map(g => `<option ${g === S.set.goal ? 'selected' : ''} value="${g}">${g} ข้อ</option>`).join('')}</select></label>
   <label>เสียงอ่านภาษาจีน<select id="svoice"><option value="">เสียงในเกม (แนะนำ)</option>${vs.map(v => `<option value="${esc(v.voiceURI)}" ${v.voiceURI === S.set.voice ? 'selected' : ''}>เสียงของเครื่อง: ${esc(v.name)}</option>`).join('')}</select></label><button data-act="test">ทดสอบเสียง ${zh('你好')}</button><p class="soft" id="stest" aria-live="polite"></p>
   <label class="ck"><input type="checkbox" id="sauto" ${S.set.auto ? 'checked' : ''}>อ่านออกเสียงให้อัตโนมัติ</label><label class="ck"><input type="checkbox" id="ssfx" ${S.set.sfx ? 'checked' : ''}>เสียงเอฟเฟกต์ถูก/ผิด</label>
-  <p class="soft">ความก้าวหน้าบันทึก${saved}</p><div class="row"><button data-act="tour">ดูคำแนะนำอีกครั้ง</button>${sure ? '<button class="main" data-act="wipe">ยืนยันลบทั้งหมด</button><button data-act="unsure">ไม่ลบ</button>' : '<button class="ghost" data-act="sure">ลบความก้าวหน้า</button>'}</div></div></div></div></section>`;
+  <p class="soft">ความก้าวหน้าบันทึก<span id="saved">${saved}</span></p><div class="row"><button data-act="tour">ดูคำแนะนำอีกครั้ง</button>${sure ? '<button class="main" data-act="wipe">ยืนยันลบทั้งหมด</button><button data-act="unsure">ไม่ลบ</button>' : '<button class="ghost" data-act="sure">ลบความก้าวหน้า</button>'}</div></div></div></div>
+  ${web ? '<div class="two" id="webapp"><div id="wacct"></div><div id="wapp"></div></div>' : ''}</section>`;
+  if (web) webapp();
+};
+
+/* ---------- บัญชีและแอป (เฉพาะบนเว็บ) ---------- */
+const GLOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+const gBtn = () => web.chat ? `<p class="note">Google ไม่ให้ล็อกอินในแอป ${web.chat} ${web.chat === 'LINE' ? `<a href="${esc(web.external)}">เปิดในเบราว์เซอร์</a> แล้วลองใหม่` : 'กดเมนูของแอป เลือกเปิดใน Chrome หรือ Safari แล้วลองใหม่'}</p>` : `<button class="gbtn" data-act="signin">${GLOGO}<span>ลงชื่อเข้าใช้ด้วย Google</span></button>`;
+const acct = () => { const b = $('#acct'); if (!web) return; b.hidden = false; b.innerHTML = who ? `<i aria-hidden="true">${esc([...who.name][0] || '?')}</i><span>${esc(who.name.split(' ')[0])}</span>` : '<span>ล็อกอิน</span>'; b.setAttribute('aria-label', who ? 'บัญชีของ ' + who.name : 'เข้าสู่ระบบ'); };
+const login = () => {
+  const d = $('#login'), first = !S.toured;
+  d.innerHTML = `${first ? '' : '<div class="row" style="justify-content:flex-end"><button class="x" data-act="lclose" aria-label="ปิด">✕</button></div>'}${chibi('happy', 'wave')}<h2>${first ? 'ยินดีต้อนรับ!' : 'เข้าสู่ระบบ'}</h2><p>ล็อกอินด้วย Gmail แล้วเล่นต่อได้จากทุกเครื่อง ความก้าวหน้าไม่หาย</p>${web.error() ? `<p class="note" role="alert">${esc(web.error())}</p>` : ''}${gBtn()}<button class="ghost" data-act="guest">เล่นโดยไม่ล็อกอิน</button><p class="soft"><a href="privacy.html">เกมเก็บข้อมูลอะไรบ้าง</a></p>`;
+  if (!d.open) d.showModal();
+};
+const webapp = async () => {
+  const A = $('#wacct'); if (!A) return;
+  A.innerHTML = `<h2>บัญชี</h2><div class="set">${who ? `<p><b>${esc(who.name)}</b><br><span class="soft">${esc(who.email)}</span></p><button data-act="signout">ออกจากระบบ</button>` : `<p class="soft">ล็อกอินแล้วเล่นต่อได้จากทุกเครื่อง</p>${gBtn()}`}<p class="soft"><a href="privacy.html">ความเป็นส่วนตัว</a></p></div>`;
+  const have = await pwa.have(), P = $('#wapp'); if (!P) return;
+  const inst = pwa.installed() ? '<p class="soft">ติดตั้งเป็นแอปในเครื่องนี้แล้ว</p>' : pwa.can() ? '<button class="main" data-act="install">ติดตั้งลงเครื่อง</button>'
+    : pwa.ios ? '<p class="note">iPhone/iPad: เปิดหน้านี้ใน Safari กดปุ่มแชร์ แล้วเลือก “เพิ่มไปยังหน้าจอโฮม”</p>' : '<p class="note">Android: เปิดหน้านี้ใน Chrome กดเมนู ⋮ แล้วเลือก “เพิ่มลงในหน้าจอหลัก” หรือ “ติดตั้งแอป”</p>';
+  P.innerHTML = `<h2>แอปในเครื่อง</h2><div class="set">${inst}${pwa.ok ? `<p>เก็บเสียงไว้เล่นตอนไม่มีเน็ต</p><div class="offs">${[1, 2, 3, 4, 5, 6].map(l => { const mb = (CLIPS.packs.filter(p => p[0].startsWith('h' + l + '-')).reduce((s, p) => s + p[2].reduce((x, y) => x + y, 0) * 96, 0) / 1e6).toFixed(1), b = pwa.busy() === l;
+    return `<button data-act="${have[l] ? 'offdel' : 'offget'}" data-l="${l}" aria-pressed="${!!have[l]}" ${pwa.busy() ? 'disabled' : ''}><b>HSK${l}</b><small>${b ? Math.round(pwa.part() * 100) + '%' : have[l] ? 'เก็บแล้ว แตะเพื่อลบ' : mb + ' MB'}</small></button>`; }).join('')}</div><p class="soft" id="offmsg" role="status"></p>` : ''}</div>`;
 };
 
 /* ---------- ที่มา ---------- */
@@ -413,10 +461,16 @@ const ACT = {
   put: d => { const q = run.steps[run.pos]; if (q.done) return; const len = [...WORDS[q.i][HAN]].length; let k = 0; while (k < len && q.put[k] !== undefined) k++; if (k >= len) return; q.put[k] = +d.n; $('#bd').innerHTML = tiles(q); if ([...Array(len).keys()].every(x => q.put[x] !== undefined)) settle(q.put.map(n => q.tiles[n]).join('') === WORDS[q.i][HAN]); },
   unput: d => { const q = run.steps[run.pos]; if (q.done) return; q.put[+d.k] = undefined; $('#bd').innerHTML = tiles(q); },
   hit: d => hitDrop(+d.j), flip: d => flip(+d.n), mic, spnext: () => spNext(sp.res?.score ? true : null), self: d => spNext(d.ok === '1'),
+  acct: () => who ? go('progress') : login(), signin: () => { web.signIn(); }, lclose: () => $('#login').close(),
+  guest: () => { $('#login').close(); if (!S.toured) tour(0); },
+  signout: async () => { const c = cloud; if (c) { clearTimeout(cloudT); try { await push(); } catch { /* ยังอยู่ในเครื่อง */ } } await web.signOut(); },
+  move: () => { if (offered && who) { S = { ...S, ...L.merge(core(), { ...offered, reset: S.reset }), asked: 1 }; try { localStorage.removeItem(BASE); } catch { /* ไม่เป็นไร */ } offered = null; keep(); } closeTour(); route(); },
+  nomove: () => { S.asked = 1; offered = null; keep(); closeTour(); },
+  install: () => pwa.install(), offget: async d => { if (await pwa.save(+d.l) === false) { const m = $('#offmsg'); if (m) m.textContent = 'โหลดไม่ครบ เช็กอินเทอร์เน็ตหรือพื้นที่ว่าง แล้วแตะอีกครั้ง'; } }, offdel: d => pwa.drop(+d.l),
   word: d => wordDlg(+d.i), close: () => $('#word').close(), more: () => { F.n += 60; results(); },
   sure: () => { sure = true; progress(); }, unsure: () => { sure = false; progress(); }, wipe: () => { sure = false; S = { ...blank(), set: S.set, toured: true, reset: Date.now() }; keep(); progress(); },
 };
-document.addEventListener('click', e => { if (e.target === $('#word')) return $('#word').close(); const b = e.target.closest('[data-act]'); if (b && !b.disabled) ACT[b.dataset.act]?.(b.dataset, b); });
+document.addEventListener('click', e => { if (e.target === $('#word')) return $('#word').close(); if (e.target === $('#login') && S.toured) return $('#login').close(); const b = e.target.closest('[data-act]'); if (b && !b.disabled) ACT[b.dataset.act]?.(b.dataset, b); });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !$('#tour').hidden) return ACT.skip();
   if (!document.body.classList.contains('playing') || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -431,6 +485,13 @@ document.addEventListener('change', e => {
   if (id[0] === 'f') { F.n = 40; results(); } else keep();
 });
 addEventListener('hashchange', () => { if (ti >= 0 && TOUR[ti][0] === cur() && !$('#tour').hidden) return; closeTour(); route(); });
-route();
-if (!S.toured) tour(0);
+route(); acct();
+if (web) {
+  let first = true;
+  const sync = u => { enter(u); if (first) { first = false; if (web.error()) login(); else if (!S.toured) u ? tour(0) : login(); } else if (web.error()) login(); if (cur() === 'progress' && !run) webapp(); };
+  web.onChange(sync);
+  pwa.onChange(webapp);
+  addEventListener('online', () => who && pull());
+  document.addEventListener('visibilitychange', () => { if (who) document.hidden ? flush() : pull(); });
+} else if (!S.toured) tour(0);
 }
