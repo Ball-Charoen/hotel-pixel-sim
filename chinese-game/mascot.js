@@ -46,7 +46,7 @@ function chibi(mood = 'open', pose = 'wave') {
   const topBun = (x, s) => `<g transform="translate(${x} 60) scale(${s} 1)"><circle r="37" fill="${hair}" stroke="${line}" stroke-width="4"/><path d="M-33 16a37 37 0 0 0 66 0q-30 16 -66 0z" fill="${hairD}"/><path d="M-21 -13q8 -14 24 -14M-15 2q4 -14 20 -17" stroke="${hairL}" stroke-width="6" fill="none" stroke-linecap="round"/>
     <path d="M8 34q-26 -12 -36 0q2 16 18 18z" fill="${red}" stroke="${line}" stroke-width="3.5" stroke-linejoin="round"/><path d="M8 34q12 -20 26 -12q4 16 -12 24z" fill="${red}" stroke="${line}" stroke-width="3.5" stroke-linejoin="round"/><circle cx="8" cy="36" r="8" fill="${redD}" stroke="${line}" stroke-width="3"/></g>`;
 
-  return `<svg class="chibi" viewBox="0 0 320 412" role="img" aria-label="น้องเปาจื่อ">
+  return `<svg class="chibi" viewBox="0 0 320 412" role="img" aria-label="${document.documentElement.lang === 'en' ? 'Baozi' : 'น้องเปาจื่อ'}">
   <defs><linearGradient id="${k}e" x1="0" y1="0" x2="0" y2="1"><stop offset=".15" stop-color="#6b3216"/><stop offset="1" stop-color="#f08a3c"/></linearGradient>
   <clipPath id="${k}h"><ellipse cx="160" cy="150" rx="100" ry="86"/></clipPath></defs>
   <ellipse cx="160" cy="397" rx="74" ry="10" fill="#000" opacity=".16"/>

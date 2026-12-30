@@ -4,23 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>เปาจื่อพาเรียนจีน</title>
-<meta name="claude:search" content="เกมฝึกคำศัพท์ภาษาจีน HSK 1–6 ระบบ 3.0 จำนวน 5,400 คำ คำแปลไทย พร้อมไฟล์เสียงอ่านทุกคำ มินิเกม 6 แบบ ฝึกฟัง วรรณยุกต์ ประกอบคำ และฝึกพูด มีมาสคอตจิบิแนะนำการใช้งาน ธีมส้มแมนดาริน A Chinese vocabulary game for Thai students, with flashcards and spaced review, similar to Duolingo or Anki.">
+<meta name="claude:search" content="เกมฝึกคำศัพท์ภาษาจีน HSK 1–6 ระบบ 3.0 จำนวน 5,400 คำ คำแปลไทยและอังกฤษ พร้อมไฟล์เสียงอ่านทุกคำ มินิเกม 6 แบบ ฝึกฟัง วรรณยุกต์ ประกอบคำ และฝึกพูด มีมาสคอตจิบิแนะนำการใช้งาน ธีมส้มแมนดาริน A Chinese vocabulary game in Thai and English, with flashcards and spaced review, similar to Duolingo or Anki.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+Thai+Looped:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#home"><svg viewBox="0 0 64 56" aria-hidden="true"><path d="M4 42Q-2 8 32 3q34 5 28 39-28 14-56 0z" fill="#fffaf0" stroke="#3a1f14" stroke-width="3.5"/><path d="M32 4q-3 10-15 15M32 4v17M32 4q3 10 15 15" stroke="#d9bd92" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="22" cy="31" r="3.4" fill="#3a1f14"/><circle cx="42" cy="31" r="3.4" fill="#3a1f14"/><path d="M27 36q5 5 10 0" stroke="#3a1f14" stroke-width="3" fill="none" stroke-linecap="round"/></svg><b>เปาจื่อพาเรียนจีน</b></a>
-  <nav id="nav" aria-label="เมนูหลัก"></nav>
+  <a class="brand" href="#home"><svg viewBox="0 0 64 56" aria-hidden="true"><path d="M4 42Q-2 8 32 3q34 5 28 39-28 14-56 0z" fill="#fffaf0" stroke="#3a1f14" stroke-width="3.5"/><path d="M32 4q-3 10-15 15M32 4v17M32 4q3 10 15 15" stroke="#d9bd92" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="22" cy="31" r="3.4" fill="#3a1f14"/><circle cx="42" cy="31" r="3.4" fill="#3a1f14"/><path d="M27 36q5 5 10 0" stroke="#3a1f14" stroke-width="3" fill="none" stroke-linecap="round"/></svg><b data-en="Learn Chinese<span> with Baozi</span>">เปาจื่อพาเรียนจีน</b></a>
+  <nav id="nav" aria-label="เมนูหลัก" data-en-label="Main menu"></nav>
+  <button id="lang" class="ghost" data-act="lang" data-v="en" lang="en" aria-label="Switch to English">EN</button>
   <button id="acct" class="ghost" data-act="acct" hidden></button>
-  <button id="help" class="ghost" data-act="help" aria-label="ถามเปาจื่อ">ถาม<span>เปาจื่อ</span></button>
+  <button id="help" class="ghost" data-act="help" aria-label="ถามเปาจื่อ" data-en-label="Ask Baozi" data-en="Ask<span> Baozi</span>">ถาม<span>เปาจื่อ</span></button>
 </header>
 <main id="view"><p class="wrap">กำลังเปิดหนังสือ…</p></main>
-<dialog id="word" aria-label="รายละเอียดคำศัพท์"></dialog>
-<dialog id="login" aria-label="เข้าสู่ระบบ"></dialog>
-<div id="tour" role="dialog" aria-label="คำแนะนำจากน้องเปาจื่อ" hidden></div>
+<dialog id="word" aria-label="รายละเอียดคำศัพท์" data-en-label="Word details"></dialog>
+<dialog id="login" aria-label="เข้าสู่ระบบ" data-en-label="Sign in"></dialog>
+<div id="tour" role="dialog" aria-label="คำแนะนำจากน้องเปาจื่อ" data-en-label="Tips from Baozi" hidden></div>
 <div id="live" class="sr" aria-live="polite"></div>
 <script src="words.js"></script>
+<script src="words-en.js"></script>
 <script src="mascot.js"></script>
 <script src="logic.js"></script>
 <script src="audio/index.js"></script>

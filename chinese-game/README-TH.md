@@ -3,6 +3,7 @@
 เกมฝึกศัพท์ HSK 1–6 (ระบบ 3.0) 5,400 คำ แยกเป็นอิสระจากเกมโรงแรม ไม่ต้องติดตั้งอะไร เปิด `index.html` ด้วย Chrome, Edge หรือ Safari ได้เลย
 
 - `words.js` ศัพท์จากหนังสือ + รายการคำที่แก้จากต้นฉบับ
+- `words-en.js` ความหมายภาษาอังกฤษ ลำดับแถวเดียวกับ `words.js`
 - `logic.js` กฎของเกม (ทดสอบด้วย `node --test tests/chinese-game.test.mjs`)
 - `audio/` ไฟล์เสียงอ่านครบ 5,400 คำ (108 ไฟล์ ไฟล์ละ 5 ด่าน) `audio/index.js` เป็นสารบัญ สร้างด้วยสคริปต์ใน `tools/chinese-audio/`
 - `audio.js` ตัวเล่นเสียงและเอฟเฟกต์ · `mascot.js` น้องเปาจื่อ · `app.js` หน้าจอ · `style.css` ธีม
@@ -15,6 +16,12 @@
 ## เสียงอ่าน
 - เสียงคนอ่านจริง: [Audio-CMN](https://github.com/hugolpz/audio-cmn) (CC BY-SA 4.0, 2015) Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez ดัดแปลงโดยตัดช่วงเงียบ ปรับความดัง และรวมไฟล์ ไฟล์ใน `audio/` จึงใช้ CC BY-SA 4.0 ด้วย
 - เสียงสังเคราะห์: [MeloTTS](https://github.com/myshell-ai/MeloTTS) (MIT) สำหรับคำที่คลังไม่มีหรืออ่านได้หลายแบบ
+
+## สองภาษา ไทย / English
+- ปุ่ม `EN` / `ไทย` มุมขวาบน, ในหน้าล็อกอิน และในหน้าความก้าวหน้า ลิงก์ที่เปิดเป็นอังกฤษเลย: https://ball-charoen.github.io/hotel-pixel-sim/chinese/?lang=en (ไทยใช้ `?lang=th`)
+- [ข้อเสนอ] ครั้งแรก: เครื่องที่ตั้งภาษาไทยไว้หรือเคยเล่นมาก่อนได้ภาษาไทย นอกนั้นได้อังกฤษ
+- ข้อความในหน้าจออยู่คู่กันใน `app.js` แบบ `tr('ไทย', 'English')` ข้อความคงที่ใน HTML ใช้ `data-en`
+- ความหมายอังกฤษดัดแปลงจาก [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) ผ่าน [cedict-json](https://github.com/matt-tingen/cedict-json) 1.3.20251213 ไฟล์ `words-en.js` จึงใช้ [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) AI เลือกความหมายให้ตรงกับคำแปลไทยในหนังสือ ย่อ และเขียนใหม่บางคำ **ยังไม่มีผู้สอนตรวจ**
 
 ## ฉบับเว็บและล็อกอิน Google
 - ลิงก์: https://ball-charoen.github.io/hotel-pixel-sim/chinese/ (ขึ้นเองเมื่อ push เข้า `main`)

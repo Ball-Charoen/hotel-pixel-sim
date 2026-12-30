@@ -20,16 +20,18 @@ export function buildChinese(out) {
   const v = f => `${f}?v=${hash(readFileSync(at(f)))}`;
   const stamp = html => html.replace(/(src|href)="([\w/-]+\.(?:js|css))"/g, (_, a, f) => `${a}="${v(f)}"`);
   let html = readFileSync(at('index.html'), 'utf8');
-  html = html.replace('</head>', `<link rel="manifest" href="manifest.webmanifest">
+  html = html.replace('</head>', `<link rel="manifest" href="manifest.webmanifest" data-en-href="manifest-en.webmanifest">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#ff9a3d"><meta name="apple-mobile-web-app-title" content="เปาจื่อ">
 </head>`).replace('<script src="app.js">', '<script src="supabase.js"></script>\n<script src="account.js"></script>\n<script src="pwa.js"></script>\n<script src="app.js">');
   // Google asks the home page to say what the app is and to link the same privacy policy as the sign-in screen
-  html = html.replace('</main>', `</main>\n<footer class="wrap foot"><p>เปาจื่อพาเรียนจีน เกมฝึกคำศัพท์จีน HSK 1–6 พร้อมเสียงอ่าน เล่นฟรี</p><a href="privacy.html">นโยบายความเป็นส่วนตัว</a></footer>`);
+  html = html.replace('</main>', `</main>\n<footer class="wrap foot"><p data-en="Learn Chinese with Baozi: a free HSK 1–6 vocabulary game with audio">เปาจื่อพาเรียนจีน เกมฝึกคำศัพท์จีน HSK 1–6 พร้อมเสียงอ่าน เล่นฟรี</p><a href="privacy.html" data-en="Privacy policy" data-en-href="privacy.html#en">นโยบายความเป็นส่วนตัว</a></footer>`);
+  const thai = JSON.parse(readFileSync(at('manifest.webmanifest'), 'utf8')); // ชื่อแอปอังกฤษ แอปเดียวกัน (id เดิม)
+  writeFileSync(at('manifest-en.webmanifest'), JSON.stringify({ ...thai, name: 'Learn Chinese with Baozi', short_name: 'Baozi', description: 'HSK 1–6 vocabulary game: 5,400 words with audio', lang: 'en' }, null, 2));
   html = stamp(html);
   writeFileSync(at('index.html'), html);
   writeFileSync(at('privacy.html'), stamp(readFileSync(at('privacy.html'), 'utf8')));
-  const shell = ['./', 'privacy.html', 'manifest.webmanifest', 'icon-192.png', 'icon-180.png', ...[...html.matchAll(/(?:src|href)="([\w/-]+\.(?:js|css)\?v=\w+)"/g)].map(m => m[1])];
+  const shell = ['./', 'privacy.html', 'manifest.webmanifest', 'manifest-en.webmanifest', 'icon-192.png', 'icon-180.png', ...[...html.matchAll(/(?:src|href)="([\w/-]+\.(?:js|css)\?v=\w+)"/g)].map(m => m[1])];
   const sw = readFileSync(at('sw.js'), 'utf8').replace('__SHELL__', JSON.stringify(shell)).replace('__AUDIO__', audio);
   writeFileSync(at('sw.js'), sw.replace('__BUILD__', hash(html, sw)));
   return { shell, audio, packs: packs.length };

@@ -28,6 +28,18 @@ const L = (() => {
     return A.some(x => B.some(y => x === y || (x.length > 2 && y.includes(x)) || (y.length > 2 && x.includes(y))));
   };
 
+  // ความหมายอังกฤษ: แยกด้วย ; หรือ , ตัดวงเล็บและคำนำหน้า ถ้าคำหนึ่งอยู่ในอีกคำแบบเต็มคำถือว่าใกล้กัน
+  const sensesEn = t => {
+    const cut = s => s.toLowerCase().split(/[;,]+/).map(x => x.replace(/[^a-z' ]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/^(to be|to|an?|the) /, '')).filter(Boolean);
+    const out = cut(t.replace(/\([^)]*\)/g, ' ')); return out.length ? out : cut(t);
+  };
+  const clashEn = (a, b) => {
+    const A = sensesEn(a), B = sensesEn(b), has = (x, y) => y.length > 2 && ` ${x} `.includes(` ${y} `);
+    return A.some(x => B.some(y => x === y || has(x, y) || has(y, x)));
+  };
+  // คำที่ i กับ j ใกล้กันเกินไปไหม โหมดอังกฤษ (ส่ง en มา) ตรวจทั้งสองภาษา
+  const same = (W, i, j, en) => clash(W[i][TH], W[j][TH]) || (!!en && clashEn(en[i], en[j]));
+
   // ด่าน k หยิบคำแบบเว้นช่วง คำที่พินอินติดกันจึงไม่กองอยู่ด่านเดียว
   const levelIdx = (W, lv) => W.reduce((a, w, i) => (w[LV] === lv && a.push(i), a), []);
   const unitCount = (W, lv) => Math.ceil(levelIdx(W, lv).length / UNIT);
@@ -47,10 +59,10 @@ const L = (() => {
   const thirdPair = w => tones(w).some((t, i, a) => t === 3 && a[i + 1] === 3);
 
   // ตัวเลือกหลอก n ตัว: ต่างตัวจีน ต่างเสียง ความหมายไม่ทับ เลือกชนิดคำและความยาวใกล้กันก่อน
-  const decoys = (W, i, pool, n, r = Math.random) => {
+  const decoys = (W, i, pool, n, r = Math.random, en = null) => {
     const w = W[i], got = [];
-    const ok = j => j !== i && W[j][HAN] !== w[HAN] && squash(W[j][PIN]) !== squash(w[PIN]) && !clash(W[j][TH], w[TH])
-      && got.every(g => W[g][HAN] !== W[j][HAN] && !clash(W[g][TH], W[j][TH]));
+    const ok = j => j !== i && W[j][HAN] !== w[HAN] && squash(W[j][PIN]) !== squash(w[PIN]) && !same(W, i, j, en)
+      && got.every(g => W[g][HAN] !== W[j][HAN] && !same(W, g, j, en));
     const cand = shuffle(pool, r);
     const near = j => (W[j][POS] === w[POS] ? 0 : 1) + (W[j][HAN].length === w[HAN].length ? 0 : 1);
     for (let d = 0; d < 3 && got.length < n; d++) for (const j of cand) { if (got.length >= n) break; if (near(j) === d && !got.includes(j) && ok(j)) got.push(j); }
@@ -90,5 +102,5 @@ const L = (() => {
     return 0;
   };
 
-  return { LV, HAN, PIN, SYL, POS, TH, TAG, PAGE, UNIT, GAP, MASTER, shuffle, tone, plain, squash, syl, tones, senses, clash, levelIdx, unitCount, unit, riskyAudio, thirdPair, decoys, day, dayNo, grade, streak, merge, readings, heard };
+  return { LV, HAN, PIN, SYL, POS, TH, TAG, PAGE, UNIT, GAP, MASTER, shuffle, tone, plain, squash, syl, tones, senses, clash, sensesEn, clashEn, same, levelIdx, unitCount, unit, riskyAudio, thirdPair, decoys, day, dayNo, grade, streak, merge, readings, heard };
 })();

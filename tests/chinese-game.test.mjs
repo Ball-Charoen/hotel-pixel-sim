@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const src = f => readFileSync(new URL('../chinese-game/' + f, import.meta.url), 'utf8');
-const { WORDS, ERRATA, L } = new Function(src('words.js') + src('logic.js') + 'return { WORDS, ERRATA, L };')();
+const { WORDS, EN, ERRATA, L } = new Function(src('words.js') + src('words-en.js') + src('logic.js') + 'return { WORDS, EN, ERRATA, L };')();
 const at = (h, p) => WORDS.findIndex(w => w[1] === h && (!p || w[2] === p));
 
 test('word counts match the book', () => {
@@ -34,6 +34,25 @@ test('every word gets three decoys that are not also correct', () => {
   WORDS.forEach((w, i) => {
     const d = L.decoys(WORDS, i, L.levelIdx(WORDS, w[0]), 3); assert.equal(d.length, 3, w[1]);
     for (const j of d) { assert.ok(!L.clash(w[5], WORDS[j][5]), w[1] + WORDS[j][1]); assert.notEqual(L.squash(w[2]), L.squash(WORDS[j][2])); assert.notEqual(w[1], WORDS[j][1]); }
+  });
+});
+test('English meanings: one short entry per word, English only, credited', () => {
+  assert.equal(EN.length, WORDS.length);
+  EN.forEach((e, i) => { assert.ok(e && e === e.trim() && e.length <= 48, WORDS[i][1] + ': ' + e); assert.match(e, /^[\x20-\x7eé]+$/, WORDS[i][1] + ': ' + e); assert.ok(!/variant of|surname [A-Z]|\[|\bsb\b|\bsth\b/.test(e), WORDS[i][1] + ': ' + e); });
+  for (const [h, m] of [['水', 'water'], ['猫', 'cat'], ['资产', 'assets'], ['新能源', 'new energy']]) assert.ok(EN[at(h)].includes(m), h + ': ' + EN[at(h)]);
+  assert.ok(EN[at('只', 'zhǐ')].includes('only'));
+  assert.match(src('words-en.js'), /CC-CEDICT[^]*CC BY-SA 4\.0/);
+});
+test('every row of screen text has an English partner', () => {
+  const pair = name => { const code = src('app.js').match(new RegExp(`const ${name} = \\(\\) => (tr\\([^]*?\\n[\\]}]\\);)`))[1]; return new Function('tr', 'return ' + code)((th, en) => [th, en]); };
+  for (const name of ['GAMES', 'TOUR', 'HELP']) { const [th, en] = pair(name); assert.deepEqual(Object.keys(en), Object.keys(th), name); assert.ok(!/[ก-๙]/.test(JSON.stringify(en)), name); if (Array.isArray(th)) th.forEach((r, i) => assert.equal(en[i][0], r[0], name)); }
+  for (const f of ['index.html', '../scripts/build-chinese.mjs']) for (const [, v] of src(f).matchAll(/data-en(?:-label|-href)?="([^"]*)"/g)) assert.ok(v && !/[ก-๙]/.test(v), v);
+});
+test('English mode: three decoys whose meaning does not overlap in either language', () => {
+  assert.ok(L.clashEn('to look; to see', 'to see a doctor')); assert.ok(L.clashEn('a book', 'book (classifier)')); assert.ok(!L.clashEn('cat', 'category'));
+  WORDS.forEach((w, i) => {
+    const d = L.decoys(WORDS, i, L.levelIdx(WORDS, w[0]), 3, Math.random, EN); assert.equal(d.length, 3, w[1]);
+    for (const j of d) { assert.ok(!L.clashEn(EN[i], EN[j]), w[1] + WORDS[j][1]); assert.ok(!L.clash(w[5], WORDS[j][5]), w[1] + WORDS[j][1]); }
   });
 });
 test('tones, search spelling and risky audio', () => {

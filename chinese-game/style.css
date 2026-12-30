@@ -171,3 +171,7 @@ dialog .center{margin:10px 0}.fam{display:flex;flex-wrap:wrap;gap:8px;margin-top
 @media(max-width:600px){.top{gap:8px}#acct span{max-width:84px}#acct:has(i) span{display:none}#acct:has(i){padding:6px 9px}#acct,#help{padding-inline:12px;font-size:15px;white-space:nowrap}#help span{display:none}}
 @media(max-width:480px){.brand b{font-size:15px;white-space:normal;line-height:1.15}}
 .foot{display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:space-between;align-items:center;padding-block:20px;color:var(--soft);font-size:15px}.foot a{padding:8px 0}body.playing .foot{display:none}
+#lang{flex:none;min-width:48px}body.playing #lang{display:none}
+@media(max-width:600px){#lang{padding-inline:10px;font-size:15px;min-width:44px}}
+@media(max-width:480px){.brand b span{display:none}#acct,#help{flex:none}.opts{gap:10px}.opts button{padding-inline:8px;font-size:17px;overflow-wrap:anywhere}}
+@media(max-width:600px){html[lang=en] .mem button{font-size:14.5px;hyphens:auto}}
